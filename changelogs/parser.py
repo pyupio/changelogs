@@ -33,12 +33,22 @@ def parse(name, content, releases, get_head_fn):
     #
     url_regex = re.compile(r"(https?://[^#]+)#")
 
-    for line in content.splitlines():
+    lines = content.splitlines()
+    for index, line in enumerate(lines):
         new_head = get_head_fn(name=name, line=line, releases=releases)
         if new_head:
             head = new_head
             changelog[head] = ""
             continue
+
+        if head and re.match(r"^\.\. _[^:\n]+:\s*$", line):
+            next_index = index + 1
+            while next_index < len(lines) and not lines[next_index].strip():
+                next_index += 1
+            if (next_index < len(lines) and
+                    get_head_fn(name=name, line=lines[next_index], releases=releases)):
+                continue
+
         if not head:
             continue
         line = line.replace("@", "")
