@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import absolute_import, print_function, unicode_literals
-from packaging.version import parse
+from packaging.version import InvalidVersion, parse
 
 
 def get_metadata(session, name):
@@ -23,7 +23,13 @@ def get_releases(data, **kwargs):
     :return: list, str releases
     """
     if "versions" in data:
-        return sorted(data["versions"].keys(), key=lambda v: parse(v), reverse=True)
+        def version_key(version):
+            try:
+                return 1, parse(version)
+            except InvalidVersion:
+                return 0, version
+
+        return sorted(data["versions"].keys(), key=version_key, reverse=True)
     return []
 
 
